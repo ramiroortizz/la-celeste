@@ -1,6 +1,32 @@
-@LaCeleste.Api_HostAddress = http://localhost:5231
+@host = http://localhost:5080
 
-GET {{LaCeleste.Api_HostAddress}}/weatherforecast/
+### Health
+GET {{host}}/health
 Accept: application/json
 
-###
+### Registro
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "nombre": "Ana",
+  "apellido": "Gomez",
+  "email": "ana@laceleste.com",
+  "password": "Secreta123"
+}
+
+### Login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "ana@laceleste.com",
+  "password": "Secreta123"
+}
+
+### Perfil (pegar el accessToken del login en @token)
+@token = PEGAR_TOKEN_ACA
+
+GET {{host}}/api/me
+Authorization: Bearer {{token}}
+Accept: application/json
