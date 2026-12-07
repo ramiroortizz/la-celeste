@@ -1,3 +1,6 @@
 <Solution>
   <Project Path="LaCeleste.Api/LaCeleste.Api.csproj" />
+  <Project Path="LaCeleste.Application/LaCeleste.Application.csproj" />
+  <Project Path="LaCeleste.Domain/LaCeleste.Domain.csproj" />
+  <Project Path="LaCeleste.Infrastructure/LaCeleste.Infrastructure.csproj" />
 </Solution>
