@@ -7,4 +7,5 @@ public sealed record LoginResponse(
     string Nombre,
     string Apellido,
     string Email,
-    int SaldoPuntos);
+    int SaldoPuntos,
+    string Rol);

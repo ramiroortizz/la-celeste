@@ -59,8 +59,19 @@ public sealed class AuthService : IAuthService
             _passwordHasher.Hash(request.Password),
             _timeProvider.GetUtcNow().UtcDateTime);
 
-        _clientes.Agregar(cliente);
-        await _clientes.GuardarCambiosAsync(cancellationToken);
+         _clientes.Agregar(cliente);
+
+        try
+        {
+            await _clientes.GuardarCambiosAsync(cancellationToken);
+        }
+        catch (RegistroDuplicadoException)
+        {
+            return Result<RegistroResponse>.Invalid(new Dictionary<string, string[]>
+            {
+                ["email"] = ["Ya existe una cuenta registrada con ese correo."]
+            });
+        }
 
         return Result<RegistroResponse>.Success(new RegistroResponse(cliente.Id, cliente.Email));
     }
@@ -99,7 +110,8 @@ public sealed class AuthService : IAuthService
             cliente.Nombre,
             cliente.Apellido,
             cliente.Email,
-            cliente.SaldoPuntos));
+            cliente.SaldoPuntos,
+            cliente.Rol.ToString()));
     }
 
     private static Dictionary<string, string[]> ValidarRegistro(RegistroRequest request)

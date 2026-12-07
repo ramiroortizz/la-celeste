@@ -1,4 +1,5 @@
 using LaCeleste.Domain.Entities;
+using LaCeleste.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -20,6 +21,7 @@ public sealed class ClienteConfiguration : IEntityTypeConfiguration<Cliente>
         builder.Property(c => c.FechaRegistroUtc).IsRequired();
         builder.Property(c => c.Activo).IsRequired();
         builder.Property(c => c.SaldoPuntos).IsRequired().HasDefaultValue(0);
+        builder.Property(c => c.Rol).IsRequired().HasDefaultValue(RolCliente.Cliente);
         builder.Property(c => c.RowVersion).IsRowVersion();
 
         builder.HasIndex(c => c.Email).IsUnique();

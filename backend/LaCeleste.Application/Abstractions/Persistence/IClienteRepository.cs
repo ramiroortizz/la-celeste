@@ -13,4 +13,6 @@ public interface IClienteRepository
     void Agregar(Cliente cliente);
 
     Task<int> GuardarCambiosAsync(CancellationToken cancellationToken = default);
+
+    void DescartarCambios();
 }

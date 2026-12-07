@@ -1,5 +1,7 @@
 using LaCeleste.Application.Abstractions.Persistence;
+using LaCeleste.Application.Common;
 using LaCeleste.Domain.Entities;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace LaCeleste.Infrastructure.Persistence.Repositories;
@@ -24,6 +26,24 @@ public sealed class EfClienteRepository : IClienteRepository
 
     public void Agregar(Cliente cliente) => _dbContext.Clientes.Add(cliente);
 
-    public Task<int> GuardarCambiosAsync(CancellationToken cancellationToken = default) =>
-        _dbContext.SaveChangesAsync(cancellationToken);
+    public async Task<int> GuardarCambiosAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new ConflictoConcurrenciaException();
+        }
+        catch (DbUpdateException exception) when (EsViolacionDeUnicidad(exception))
+        {
+            throw new RegistroDuplicadoException();
+        }
+    }
+
+    public void DescartarCambios() => _dbContext.ChangeTracker.Clear();
+
+    private static bool EsViolacionDeUnicidad(DbUpdateException exception) =>
+        exception.InnerException is SqlException { Number: 2601 or 2627 };
 }

@@ -29,7 +29,8 @@ public sealed class JwtTokenGenerator : IJwtTokenGenerator
             new(JwtRegisteredClaimNames.Email, cliente.Email),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new("nombre", cliente.Nombre),
-            new("apellido", cliente.Apellido)
+            new("apellido", cliente.Apellido),
+            new("rol", cliente.Rol.ToString())
         };
 
         var credenciales = new SigningCredentials(

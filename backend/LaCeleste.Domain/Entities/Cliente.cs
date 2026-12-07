@@ -1,3 +1,5 @@
+using LaCeleste.Domain.Enums;
+
 namespace LaCeleste.Domain.Entities;
 
 public sealed class Cliente
@@ -10,6 +12,7 @@ public sealed class Cliente
     public DateTime FechaRegistroUtc { get; private set; }
     public bool Activo { get; private set; }
     public int SaldoPuntos { get; private set; }
+    public RolCliente Rol { get; private set; }
     public byte[] RowVersion { get; private set; } = Array.Empty<byte>();
 
     private Cliente()
@@ -21,7 +24,8 @@ public sealed class Cliente
         string apellido,
         string email,
         string passwordHash,
-        DateTime fechaRegistroUtc)
+        DateTime fechaRegistroUtc,
+        RolCliente rol = RolCliente.Cliente)
     {
         if (string.IsNullOrWhiteSpace(nombre))
             throw new ArgumentException("El nombre es obligatorio.", nameof(nombre));
@@ -44,7 +48,8 @@ public sealed class Cliente
             PasswordHash = passwordHash,
             FechaRegistroUtc = fechaRegistroUtc,
             Activo = true,
-            SaldoPuntos = 0
+            SaldoPuntos = 0,
+            Rol = rol
         };
     }
 
@@ -78,6 +83,8 @@ public sealed class Cliente
 
         SaldoPuntos -= cantidad;
     }
+
+    public void CambiarRol(RolCliente rol) => Rol = rol;
 
     public void Desactivar() => Activo = false;
 }
