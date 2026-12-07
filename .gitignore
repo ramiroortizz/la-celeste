@@ -1,0 +1,21 @@
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+appsettings.Local.json
+
+# .NET
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.suo
+
+# SO
+.DS_Store
+Thumbs.db
+
+# Nota: mobile/la_celeste/.gitignore lo genera `flutter create`
+# y cubre .dart_tool/, build/, Pods/, etc.
