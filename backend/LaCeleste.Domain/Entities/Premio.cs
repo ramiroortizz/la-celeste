@@ -8,6 +8,7 @@ public sealed class Premio
     public int CostoPuntos { get; private set; }
     public int Stock { get; private set; }
     public bool Activo { get; private set; }
+    public byte[] RowVersion { get; private set; } = Array.Empty<byte>();
 
     private Premio()
     {
@@ -55,5 +56,6 @@ public sealed class Premio
     }
 
     public void Activar() => Activo = true;
+
     public void Desactivar() => Activo = false;
 }

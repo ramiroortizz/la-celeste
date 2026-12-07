@@ -5,6 +5,8 @@ using LaCeleste.Application.Abstractions.Persistence;
 using LaCeleste.Application.Abstractions.Security;
 using LaCeleste.Application.Auth;
 using LaCeleste.Application.Auth.Dtos;
+using LaCeleste.Application.Premios;
+using LaCeleste.Application.Premios.Dtos;
 using LaCeleste.Application.Puntos;
 using LaCeleste.Application.Puntos.Dtos;
 using LaCeleste.Infrastructure.Persistence;
@@ -45,10 +47,15 @@ builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddSingleton(jwtOptions);
 builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 builder.Services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
+
+builder.Services.AddScoped<IUnitOfWork, EfUnitOfWork>();
 builder.Services.AddScoped<IClienteRepository, EfClienteRepository>();
 builder.Services.AddScoped<IMovimientoPuntosRepository, EfMovimientoPuntosRepository>();
+builder.Services.AddScoped<IPremioRepository, EfPremioRepository>();
+
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPuntosService, PuntosService>();
+builder.Services.AddScoped<IPremiosService, PremiosService>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -307,5 +314,90 @@ puntos.MapGet("/historial", async (
             title: "No se pudo obtener el historial",
             statusCode: StatusCodes.Status400BadRequest);
 });
+
+app.MapGet("/api/premios", async (
+    IPremiosService premiosService,
+    CancellationToken cancellationToken) =>
+{
+    var result = await premiosService.ListarActivosAsync(cancellationToken);
+
+    return result.IsSuccess
+        ? Results.Ok(result.Value)
+        : Results.Problem(
+            title: "No se pudo obtener el catálogo",
+            statusCode: StatusCodes.Status400BadRequest);
+}).RequireAuthorization();
+
+app.MapPost("/api/premios", async (
+    CrearPremioRequest request,
+    IPremiosService premiosService,
+    CancellationToken cancellationToken) =>
+{
+    var result = await premiosService.CrearAsync(request, cancellationToken);
+
+    if (result.IsSuccess)
+    {
+        return Results.Json(result.Value, statusCode: StatusCodes.Status201Created);
+    }
+
+    return result.ErrorCode == "validation_failed"
+        ? Results.ValidationProblem(result.Errors)
+        : Results.Problem(
+            title: "No se pudo crear el premio",
+            statusCode: StatusCodes.Status400BadRequest);
+}).RequireAuthorization("Staff");
+
+app.MapPatch("/api/premios/{premioId:guid}/stock", async (
+    Guid premioId,
+    ReponerStockRequest request,
+    IPremiosService premiosService,
+    CancellationToken cancellationToken) =>
+{
+    var result = await premiosService.ReponerStockAsync(premioId, request, cancellationToken);
+
+    if (result.IsSuccess)
+    {
+        return Results.Ok(result.Value);
+    }
+
+    return result.ErrorCode switch
+    {
+        "validation_failed" => Results.ValidationProblem(result.Errors),
+        "premio_no_encontrado" => Results.NotFound(),
+        "conflicto_concurrencia" => Results.Problem(
+            title: "Conflicto de concurrencia",
+            detail: "El premio cambió mientras se procesaba la operación. Reintentá.",
+            statusCode: StatusCodes.Status409Conflict),
+        _ => Results.Problem(
+            title: "No se pudo reponer el stock",
+            statusCode: StatusCodes.Status400BadRequest)
+    };
+}).RequireAuthorization("Staff");
+
+app.MapPatch("/api/premios/{premioId:guid}/estado", async (
+    Guid premioId,
+    CambiarEstadoPremioRequest request,
+    IPremiosService premiosService,
+    CancellationToken cancellationToken) =>
+{
+    var result = await premiosService.CambiarEstadoAsync(premioId, request, cancellationToken);
+
+    if (result.IsSuccess)
+    {
+        return Results.Ok(result.Value);
+    }
+
+    return result.ErrorCode switch
+    {
+        "premio_no_encontrado" => Results.NotFound(),
+        "conflicto_concurrencia" => Results.Problem(
+            title: "Conflicto de concurrencia",
+            detail: "El premio cambió mientras se procesaba la operación. Reintentá.",
+            statusCode: StatusCodes.Status409Conflict),
+        _ => Results.Problem(
+            title: "No se pudo cambiar el estado",
+            statusCode: StatusCodes.Status400BadRequest)
+    };
+}).RequireAuthorization("Staff");
 
 app.Run();

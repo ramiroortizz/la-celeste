@@ -17,17 +17,20 @@ public sealed class AuthService : IAuthService
     private readonly IClienteRepository _clientes;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IJwtTokenGenerator _tokenGenerator;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
 
     public AuthService(
         IClienteRepository clientes,
         IPasswordHasher passwordHasher,
         IJwtTokenGenerator tokenGenerator,
+        IUnitOfWork unitOfWork,
         TimeProvider timeProvider)
     {
         _clientes = clientes;
         _passwordHasher = passwordHasher;
         _tokenGenerator = tokenGenerator;
+        _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
     }
 
@@ -59,11 +62,11 @@ public sealed class AuthService : IAuthService
             _passwordHasher.Hash(request.Password),
             _timeProvider.GetUtcNow().UtcDateTime);
 
-         _clientes.Agregar(cliente);
+        _clientes.Agregar(cliente);
 
         try
         {
-            await _clientes.GuardarCambiosAsync(cancellationToken);
+            await _unitOfWork.GuardarCambiosAsync(cancellationToken);
         }
         catch (RegistroDuplicadoException)
         {

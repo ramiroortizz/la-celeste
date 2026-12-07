@@ -15,15 +15,18 @@ public sealed class PuntosService : IPuntosService
 
     private readonly IClienteRepository _clientes;
     private readonly IMovimientoPuntosRepository _movimientos;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
 
     public PuntosService(
         IClienteRepository clientes,
         IMovimientoPuntosRepository movimientos,
+        IUnitOfWork unitOfWork,
         TimeProvider timeProvider)
     {
         _clientes = clientes;
         _movimientos = movimientos;
+        _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
     }
 
@@ -169,7 +172,7 @@ public sealed class PuntosService : IPuntosService
                     _timeProvider.GetUtcNow().UtcDateTime);
 
                 _movimientos.Agregar(movimiento);
-                await _clientes.GuardarCambiosAsync(cancellationToken);
+                await _unitOfWork.GuardarCambiosAsync(cancellationToken);
 
                 return Result<OperacionPuntosResponse>.Success(new OperacionPuntosResponse(
                     cliente.SaldoPuntos,
@@ -177,12 +180,12 @@ public sealed class PuntosService : IPuntosService
             }
             catch (RegistroDuplicadoException)
             {
-                _clientes.DescartarCambios();
+                _unitOfWork.DescartarCambios();
                 return Result<OperacionPuntosResponse>.Failure("referencia_duplicada");
             }
             catch (ConflictoConcurrenciaException) when (intento < MaxIntentos)
             {
-                _clientes.DescartarCambios();
+                _unitOfWork.DescartarCambios();
             }
         }
 

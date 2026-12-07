@@ -21,5 +21,6 @@ public sealed class PremioConfiguration : IEntityTypeConfiguration<Premio>
         builder.Property(p => p.CostoPuntos).IsRequired();
         builder.Property(p => p.Stock).IsRequired();
         builder.Property(p => p.Activo).IsRequired();
+        builder.Property(p => p.RowVersion).IsRowVersion();
     }
 }

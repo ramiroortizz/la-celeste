@@ -11,8 +11,4 @@ public interface IClienteRepository
     Task<bool> ExisteEmailAsync(string email, CancellationToken cancellationToken = default);
 
     void Agregar(Cliente cliente);
-
-    Task<int> GuardarCambiosAsync(CancellationToken cancellationToken = default);
-
-    void DescartarCambios();
 }
