@@ -1,8 +1,7 @@
 # La Celeste — App de fidelización (implementación independiente)
 
 MVP de fidelización para panadería: registro/login, puntos, premios con canje y cupones.
-Inspirado funcionalmente en Club La Celeste, **sin afiliación ni compatibilidad** con la app
-original ni con su infraestructura.
+Inspirado funcionalmente en Club La Celeste
 
 - Móvil: Flutter + Dart, Material 3, Riverpod, GoRouter, Dio, flutter_secure_storage
 - Backend: ASP.NET Core Web API (.NET 10), EF Core 10, SQL Server 2022, JWT, FluentValidation, Serilog
