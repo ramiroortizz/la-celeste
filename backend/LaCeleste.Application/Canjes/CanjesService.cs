@@ -248,7 +248,7 @@ public sealed class CanjesService : ICanjesService
                 cliente.Id,
                 TipoMovimiento.Credito,
                 canje.PuntosUtilizados,
-                $"Devolucion por canje cancelado: {premio.Nombre}",
+                $"Devolución por canje cancelado: {premio.Nombre}",
                 $"cancelacion:{canje.Id}",
                 _timeProvider.GetUtcNow().UtcDateTime));
 
