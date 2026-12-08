@@ -10,6 +10,7 @@ public sealed class ClienteCupon
     public DateTime FechaAsignacionUtc { get; private set; }
     public DateTime? FechaUsoUtc { get; private set; }
     public EstadoCuponCliente Estado { get; private set; }
+    public byte[] RowVersion { get; private set; } = Array.Empty<byte>();
 
     private ClienteCupon()
     {

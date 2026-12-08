@@ -13,6 +13,7 @@ public sealed class ClienteCuponConfiguration : IEntityTypeConfiguration<Cliente
 
         builder.Property(cc => cc.FechaAsignacionUtc).IsRequired();
         builder.Property(cc => cc.Estado).IsRequired();
+        builder.Property(cc => cc.RowVersion).IsRowVersion();
 
         builder.HasOne<Cliente>()
             .WithMany()

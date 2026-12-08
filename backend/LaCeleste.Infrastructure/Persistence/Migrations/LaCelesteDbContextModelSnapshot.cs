@@ -151,6 +151,12 @@ namespace LaCeleste.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("FechaUsoUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CuponId");

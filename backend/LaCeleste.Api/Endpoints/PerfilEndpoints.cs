@@ -1,4 +1,5 @@
-using LaCeleste.Application.Abstractions.Persistence;
+using LaCeleste.Application.Perfil;
+using LaCeleste.Application.Perfil.Dtos;
 
 namespace LaCeleste.Api.Endpoints;
 
@@ -6,9 +7,11 @@ internal static class PerfilEndpoints
 {
     public static IEndpointRouteBuilder MapPerfilEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/me", async (
+        var perfil = app.MapGroup("/api/me").RequireAuthorization();
+
+        perfil.MapGet("", async (
             HttpContext httpContext,
-            IClienteRepository clientes,
+            IPerfilService perfilService,
             CancellationToken cancellationToken) =>
         {
             var clienteId = httpContext.User.ObtenerClienteId();
@@ -18,25 +21,50 @@ internal static class PerfilEndpoints
                 return Results.Unauthorized();
             }
 
-            var cliente = await clientes.ObtenerPorIdAsync(clienteId.Value, cancellationToken);
+            var result = await perfilService.ObtenerAsync(clienteId.Value, cancellationToken);
 
-            if (cliente is null)
+            return result.IsSuccess
+                ? Results.Ok(result.Value)
+                : Results.Problem(
+                    title: "No se pudo obtener el perfil",
+                    statusCode: StatusCodes.Status404NotFound);
+        });
+
+        perfil.MapPatch("", async (
+            HttpContext httpContext,
+            ActualizarPerfilRequest request,
+            IPerfilService perfilService,
+            CancellationToken cancellationToken) =>
+        {
+            var clienteId = httpContext.User.ObtenerClienteId();
+
+            if (clienteId is null)
             {
-                return Results.NotFound();
+                return Results.Unauthorized();
             }
 
-            return Results.Ok(new
+            var result = await perfilService.ActualizarAsync(clienteId.Value, request, cancellationToken);
+
+            if (result.IsSuccess)
             {
-                id = cliente.Id,
-                nombre = cliente.Nombre,
-                apellido = cliente.Apellido,
-                email = cliente.Email,
-                saldoPuntos = cliente.SaldoPuntos,
-                rol = cliente.Rol.ToString(),
-                activo = cliente.Activo,
-                fechaRegistroUtc = cliente.FechaRegistroUtc
-            });
-        }).RequireAuthorization();
+                return Results.Ok(result.Value);
+            }
+
+            return result.ErrorCode switch
+            {
+                "validation_failed" => Results.ValidationProblem(result.Errors),
+                "cliente_no_encontrado" => Results.Problem(
+                    title: "Cliente no encontrado",
+                    statusCode: StatusCodes.Status404NotFound),
+                "conflicto_concurrencia" => Results.Problem(
+                    title: "Conflicto de concurrencia",
+                    detail: "El perfil cambió mientras se procesaba la operación. Reintentá.",
+                    statusCode: StatusCodes.Status409Conflict),
+                _ => Results.Problem(
+                    title: "No se pudo actualizar el perfil",
+                    statusCode: StatusCodes.Status400BadRequest)
+            };
+        });
 
         return app;
     }

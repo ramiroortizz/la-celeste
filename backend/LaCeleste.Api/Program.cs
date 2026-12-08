@@ -12,6 +12,9 @@ using LaCeleste.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using LaCeleste.Application.Cupones;
+using LaCeleste.Application.Perfil;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -49,11 +52,14 @@ builder.Services.AddScoped<IClienteRepository, EfClienteRepository>();
 builder.Services.AddScoped<IMovimientoPuntosRepository, EfMovimientoPuntosRepository>();
 builder.Services.AddScoped<IPremioRepository, EfPremioRepository>();
 builder.Services.AddScoped<ICanjeRepository, EfCanjeRepository>();
+builder.Services.AddScoped<ICuponRepository, EfCuponRepository>();
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPuntosService, PuntosService>();
 builder.Services.AddScoped<IPremiosService, PremiosService>();
 builder.Services.AddScoped<ICanjesService, CanjesService>();
+builder.Services.AddScoped<ICuponesService, CuponesService>();
+builder.Services.AddScoped<IPerfilService, PerfilService>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -94,5 +100,6 @@ app.MapPerfilEndpoints();
 app.MapPuntosEndpoints();
 app.MapPremiosEndpoints();
 app.MapCanjesEndpoints();
+app.MapCuponesEndpoints();
 
 app.Run();
