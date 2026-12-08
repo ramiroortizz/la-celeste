@@ -17,6 +17,7 @@ public sealed class CanjeConfiguration : IEntityTypeConfiguration<Canje>
         builder.Property(c => c.FechaCanjeUtc).IsRequired();
         builder.Property(c => c.Estado).IsRequired();
         builder.Property(c => c.IdempotencyKey).HasMaxLength(100).IsRequired();
+        builder.Property(c => c.RowVersion).IsRowVersion();
 
         builder.HasOne<Cliente>()
             .WithMany()
@@ -29,6 +30,7 @@ public sealed class CanjeConfiguration : IEntityTypeConfiguration<Canje>
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(c => new { c.ClienteId, c.IdempotencyKey }).IsUnique();
-        builder.HasIndex(c => c.FechaCanjeUtc);
+        builder.HasIndex(c => new { c.ClienteId, c.FechaCanjeUtc });
+        builder.HasIndex(c => new { c.Estado, c.FechaCanjeUtc });
     }
 }

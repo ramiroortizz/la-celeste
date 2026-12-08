@@ -11,6 +11,7 @@ public sealed class Canje
     public DateTime FechaCanjeUtc { get; private set; }
     public EstadoCanje Estado { get; private set; }
     public string IdempotencyKey { get; private set; } = string.Empty;
+    public byte[] RowVersion { get; private set; } = Array.Empty<byte>();
 
     private Canje()
     {

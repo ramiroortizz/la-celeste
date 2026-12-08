@@ -48,14 +48,22 @@ namespace LaCeleste.Infrastructure.Persistence.Migrations
                     b.Property<int>("PuntosUtilizados")
                         .HasColumnType("int");
 
-                    b.HasKey("Id");
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
-                    b.HasIndex("FechaCanjeUtc");
+                    b.HasKey("Id");
 
                     b.HasIndex("PremioId");
 
+                    b.HasIndex("ClienteId", "FechaCanjeUtc");
+
                     b.HasIndex("ClienteId", "IdempotencyKey")
                         .IsUnique();
+
+                    b.HasIndex("Estado", "FechaCanjeUtc");
 
                     b.ToTable("Canjes", null, t =>
                         {

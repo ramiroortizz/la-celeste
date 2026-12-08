@@ -183,9 +183,14 @@ public sealed class PuntosService : IPuntosService
                 _unitOfWork.DescartarCambios();
                 return Result<OperacionPuntosResponse>.Failure("referencia_duplicada");
             }
-            catch (ConflictoConcurrenciaException) when (intento < MaxIntentos)
+            catch (ConflictoConcurrenciaException)
             {
                 _unitOfWork.DescartarCambios();
+
+                if (intento == MaxIntentos)
+                {
+                    return Result<OperacionPuntosResponse>.Failure("conflicto_concurrencia");
+                }
             }
         }
 
