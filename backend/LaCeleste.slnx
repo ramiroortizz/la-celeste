@@ -3,4 +3,5 @@
   <Project Path="LaCeleste.Application/LaCeleste.Application.csproj" />
   <Project Path="LaCeleste.Domain/LaCeleste.Domain.csproj" />
   <Project Path="LaCeleste.Infrastructure/LaCeleste.Infrastructure.csproj" />
+  <Project Path="LaCeleste.Tests/LaCeleste.Tests.csproj" />
 </Solution>

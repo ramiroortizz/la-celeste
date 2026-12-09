@@ -13,9 +13,8 @@ internal static class HealthEndpoints
             if (string.IsNullOrWhiteSpace(connectionString))
             {
                 return Results.Problem(
-                    title: "Configuration missing",
-                    detail: "ConnectionStrings:Default is not set.",
-                    statusCode: 500);
+                    title: "Service unavailable",
+                    statusCode: 503);
             }
 
             try
@@ -23,21 +22,12 @@ internal static class HealthEndpoints
                 await using var connection = new SqlConnection(connectionString);
                 await connection.OpenAsync(cancellationToken);
 
-                await using var command = new SqlCommand("SELECT DB_NAME()", connection);
-                var database = (string?)await command.ExecuteScalarAsync(cancellationToken);
-
-                return Results.Ok(new
-                {
-                    status = "ok",
-                    database,
-                    server = connection.DataSource
-                });
+                return Results.Ok(new { status = "ok" });
             }
-            catch (SqlException exception)
+            catch (SqlException)
             {
                 return Results.Problem(
-                    title: "Database unavailable",
-                    detail: exception.Message,
+                    title: "Service unavailable",
                     statusCode: 503);
             }
         });
