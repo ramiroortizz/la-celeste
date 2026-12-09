@@ -7,6 +7,8 @@ class AuthService {
 
   final ApiClient _api;
 
+  ApiClient get api => _api;
+
   Future<Sesion> login(String email, String password) async {
     final data = await _api.post(
       '/api/auth/login',
