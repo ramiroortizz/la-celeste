@@ -4,6 +4,9 @@ import '../../../core/network/api_exception.dart';
 import '../../../shared/models/perfil.dart';
 import '../../auth/screens/login_screen.dart';
 import '../../auth/services/auth_service.dart';
+import '../../coupons/screens/cupones_screen.dart';
+import '../../points/screens/historial_screen.dart';
+import '../../rewards/screens/catalogo_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.authService});
@@ -29,11 +32,34 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  Future<void> _irAPremios() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => CatalogoScreen(api: widget.authService.api),
+      ),
+    );
+    if (mounted) _recargar();
+  }
+
+  Future<void> _irAHistorial() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => HistorialScreen(api: widget.authService.api),
+      ),
+    );
+  }
+
+  Future<void> _irACupones() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => CuponesScreen(api: widget.authService.api),
+      ),
+    );
+  }
+
   Future<void> _salir() async {
     await widget.authService.cerrarSesion();
-
     if (!mounted) return;
-
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) => LoginScreen(authService: widget.authService),
@@ -135,13 +161,39 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'Próximamente',
+                  'Acciones',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Catálogo de premios, canjes, historial y cupones. '
-                  'Lo que ves ahora viene de la base de datos real.',
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.card_giftcard),
+                        title: const Text('Canjear premios'),
+                        subtitle: const Text('Mirá el catálogo y usá tus puntos'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: _irAPremios,
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.receipt_long),
+                        title: const Text('Historial de puntos'),
+                        subtitle: const Text('Tus créditos y débitos'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: _irAHistorial,
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.confirmation_number),
+                        title: const Text('Mis cupones'),
+                        subtitle: const Text('Cupones asignados y su estado'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: _irACupones,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
