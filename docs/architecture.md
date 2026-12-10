@@ -189,11 +189,11 @@ Puntos clave:
 
 ## Estrategia de testing
 
-`backend\LaCeleste.Tests` contiene 30 métodos de test (31 casos con los `InlineData` del theory de
+`backend\LaCeleste.Tests` contiene 29 métodos de test (30 casos con los `InlineData` del theory de
 `ClienteTests`), organizados en:
 
-- **Dominio (15 métodos)**: transiciones de `Canje` (entregar, cancelar), `ClienteCupon` (usar,
-  vencer), reglas de saldo de `Cliente`, vigencia de `Cupon` y stock de `Premio`.
+- **Dominio (14 métodos, 15 casos)**: transiciones de `Canje` (entregar, cancelar), `ClienteCupon`
+  (usar, vencer), reglas de saldo de `Cliente`, vigencia de `Cupon` y stock de `Premio`.
 - **Aplicación (15 métodos)**: `CanjesService` (éxito, idempotencia, sin stock, saldo insuficiente,
   premio inactivo, reintento por conflicto, tres conflictos, duplicado), `PuntosService` (acreditar,
   debitar, validación y orden del historial) y `CuponesService` (usar vencido, usar vigente).
