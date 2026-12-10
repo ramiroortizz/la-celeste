@@ -65,9 +65,15 @@ docs/
 
 ## Requisitos
 
-- Git, Docker Desktop y PowerShell 5.1 o superior (la guía de abajo usa PowerShell en Windows).
+- Git y Docker:
+  - **Windows y macOS:** Docker Desktop.
+  - **Linux:** Docker Engine con el plugin `docker compose` (Compose v2).
 - .NET SDK 10 y la herramienta `dotnet-ef` 10.0.15 para aplicar migraciones desde el seed.
-- Flutter estable compatible con el constraint de Dart de `mobile/la_celeste/pubspec.yaml` y Android Studio con un emulador configurado. Flutter solo hace falta para ejecutar la app móvil.
+- PowerShell:
+  - **Windows:** PowerShell 5.1 o superior (viene con el sistema).
+  - **Linux y macOS:** PowerShell 7 (`pwsh`), porque el seed es un script `.ps1`.
+- Flutter estable compatible con el constraint de Dart de `mobile/la_celeste/pubspec.yaml` y Android
+  Studio con un emulador configurado. Flutter solo hace falta para ejecutar la app móvil.
 
 ## Quickstart
 
@@ -75,10 +81,20 @@ Seguí estos pasos desde un clon limpio. La API y SQL Server corren por separado
 
 ### 1. Clonar el repositorio y preparar `.env`
 
+Windows (PowerShell):
+
 ```powershell
 git clone https://github.com/ramiroortizz/la-celeste.git
 Set-Location la-celeste
 Copy-Item .env.example .env
+```
+
+Linux y macOS (bash/zsh):
+
+```bash
+git clone https://github.com/ramiroortizz/la-celeste.git
+cd la-celeste
+cp .env.example .env
 ```
 
 Abrí `.env` y configurá una contraseña segura para `MSSQL_SA_PASSWORD`. Usá esa misma contraseña en `ConnectionStrings__Default` y dejá `MSSQL_PORT=1433`, salvo que ese puerto ya esté ocupado. `.env` está ignorado por Git; no lo subas al repositorio.
@@ -87,32 +103,50 @@ Abrí `.env` y configurá una contraseña segura para `MSSQL_SA_PASSWORD`. Usá 
 
 El seed usa `dotnet ef` si la base aún no tiene las seis tablas del modelo. Instalá la herramienta global una vez:
 
-```powershell
+```bash
 dotnet tool install --global dotnet-ef --version 10.0.15
 ```
 
 Si ya tenés otra versión instalada, actualizala con `dotnet tool update --global dotnet-ef --version 10.0.15`.
 
-### 3. Arrancar SQL Server
+En Linux y macOS, si `dotnet ef` no se encuentra después de instalarlo, agregá el directorio de
+herramientas al `PATH`:
 
-Desde la raíz del repositorio:
-
-```powershell
-docker compose -f infrastructure\docker\docker-compose.yml --env-file .env up -d
-docker compose -f infrastructure\docker\docker-compose.yml ps
+```bash
+export PATH="$PATH:$HOME/.dotnet/tools"
 ```
 
-Esperá a que el servicio `sqlserver` figure como saludable antes de continuar. Compose solo levanta SQL Server 2022; no levanta la API.
+### 3. Arrancar SQL Server
+
+Desde la raíz del repositorio, el mismo comando funciona en Windows, Linux y macOS:
+
+```bash
+docker compose -f infrastructure/docker/docker-compose.yml --env-file .env up -d
+docker compose -f infrastructure/docker/docker-compose.yml ps
+```
+
+Esperá a que el servicio `sqlserver` figure como `healthy` antes de continuar. Compose solo levanta
+SQL Server 2022; no levanta la API.
+
+> En Linux, si `docker` pide permisos, agregá tu usuario al grupo `docker` (`sudo usermod -aG docker
+> $USER`) y volvé a iniciar sesión. En macOS y Windows alcanza con Docker Desktop corriendo.
 
 ### 4. Crear el esquema y cargar datos de demo
 
-Desde la raíz del repo:
+Windows (PowerShell):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\infrastructure\database\seed\seed.ps1
 ```
 
-El script:
+Linux y macOS (`pwsh`):
+
+```bash
+pwsh -File ./infrastructure/database/seed/seed.ps1
+```
+
+El seed se puede ejecutar desde cualquier directorio: resuelve las rutas a partir de su propia
+ubicación. El script:
 
 - verifica que el contenedor exista y esté corriendo;
 - aplica las migraciones EF Core si faltan tablas (se puede omitir con `-SkipMigrations`);
@@ -127,6 +161,8 @@ Beto, el seed reconcilia `SaldoPuntos` contra el ledger (el ledger manda).
 
 La API no carga `.env` automáticamente. Guardá la conexión y la clave JWT en User Secrets desde la raíz del repositorio. Reemplazá `<PASSWORD_DEL_ENV>` por la contraseña que pusiste en `.env` y `<CLAVE_ALEATORIA_DE_32_CARACTERES_O_MAS>` por una clave aleatoria propia de al menos 32 caracteres. Si cambiaste `MSSQL_PORT`, actualizá también el puerto de la cadena de conexión.
 
+Windows (PowerShell):
+
 ```powershell
 dotnet user-secrets set "ConnectionStrings:Default" "Server=localhost,1433;Database=LaCeleste;User Id=sa;Password=<PASSWORD_DEL_ENV>;TrustServerCertificate=True" --project backend\LaCeleste.Api\LaCeleste.Api.csproj
 dotnet user-secrets set "Jwt:Issuer" "laceleste" --project backend\LaCeleste.Api\LaCeleste.Api.csproj
@@ -134,45 +170,67 @@ dotnet user-secrets set "Jwt:Audience" "laceleste-app" --project backend\LaCeles
 dotnet user-secrets set "Jwt:Key" "<CLAVE_ALEATORIA_DE_32_CARACTERES_O_MAS>" --project backend\LaCeleste.Api\LaCeleste.Api.csproj
 ```
 
-Arrancá la API:
+Linux y macOS (bash/zsh):
 
-```powershell
-dotnet run --project backend\LaCeleste.Api\LaCeleste.Api.csproj --urls http://localhost:5080
+```bash
+dotnet user-secrets set "ConnectionStrings:Default" 'Server=localhost,1433;Database=LaCeleste;User Id=sa;Password=<PASSWORD_DEL_ENV>;TrustServerCertificate=True' --project backend/LaCeleste.Api/LaCeleste.Api.csproj
+dotnet user-secrets set "Jwt:Issuer" "laceleste" --project backend/LaCeleste.Api/LaCeleste.Api.csproj
+dotnet user-secrets set "Jwt:Audience" "laceleste-app" --project backend/LaCeleste.Api/LaCeleste.Api.csproj
+dotnet user-secrets set "Jwt:Key" "<CLAVE_ALEATORIA_DE_32_CARACTERES_O_MAS>" --project backend/LaCeleste.Api/LaCeleste.Api.csproj
 ```
 
-En otra ventana de PowerShell, verificá la conexión:
+Arrancá la API (igual en los tres sistemas):
+
+```bash
+dotnet run --project backend/LaCeleste.Api/LaCeleste.Api.csproj --urls http://localhost:5080
+```
+
+En otra terminal, verificá la conexión.
+
+Windows (PowerShell):
 
 ```powershell
 Invoke-RestMethod http://localhost:5080/health
+```
+
+Linux y macOS:
+
+```bash
+curl http://localhost:5080/health
 ```
 
 La respuesta correcta es `status: ok`. La API falla al arrancar si falta la conexión o la configuración JWT, o si la clave JWT tiene menos de 32 caracteres.
 
 ### Comprobaciones del backend
 
-Desde la raíz del repositorio, compilá toda la solución y ejecutá las pruebas unitarias:
+Desde la raíz del repositorio, compilá toda la solución y ejecutá las pruebas unitarias (el mismo
+comando sirve en Windows, Linux y macOS):
 
-```powershell
-dotnet build backend\LaCeleste.slnx
-dotnet test backend\LaCeleste.Tests\LaCeleste.Tests.csproj
+```bash
+dotnet build backend/LaCeleste.slnx
+dotnet test backend/LaCeleste.Tests/LaCeleste.Tests.csproj
 ```
 
 La suite actual ejecuta 30 pruebas unitarias de dominio y aplicación. No incluye pruebas de integración con SQL Server ni pruebas HTTP.
 
 ### 6. Ejecutar la app móvil (opcional)
 
-Iniciá un emulador Android desde Android Studio. Desde la raíz del repositorio, restaurá paquetes y ejecutá la app:
+Iniciá un emulador Android desde Android Studio. Desde la raíz del repositorio, restaurá paquetes y
+ejecutá la app (los comandos son iguales en Windows, Linux y macOS):
 
-```powershell
-Set-Location mobile\la_celeste
+```bash
+cd mobile/la_celeste
 flutter pub get
 flutter devices
 flutter run -d <ID_DEL_EMULADOR>
 ```
 
-Usá el ID que muestre `flutter devices`. En el emulador Android la app se conecta a `http://10.0.2.2:5080`, que apunta al host donde corre la API. En un teléfono físico conectado a la misma red, pasá la IP local de la computadora que ejecuta la API:
+Usá el ID que muestre `flutter devices`. En el emulador Android la app se conecta a
+`http://10.0.2.2:5080`, que apunta al host donde corre la API. En el simulador de iOS (macOS), web o
+desktop usa `http://localhost:5080`. En un teléfono físico conectado a la misma red, pasá la IP local
+de la computadora que ejecuta la API:
 
-```powershell
+```bash
 flutter run -d <ID_DEL_DISPOSITIVO> --dart-define=API_BASE_URL=http://<IP_DE_LA_COMPUTADORA>:5080
 ```
 

@@ -48,10 +48,10 @@ $ErrorActionPreference = 'Stop'
 $script:SqlcmdPath   = '/opt/mssql-tools18/bin/sqlcmd'
 $script:Container    = $ContainerName
 $script:DbName       = $Database
-$script:RepoRoot     = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
+$script:RepoRoot     = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
 $script:SeedSqlPath  = Join-Path $PSScriptRoot 'seed.sql'
-$script:InfraProject = Join-Path $script:RepoRoot 'backend\LaCeleste.Infrastructure\LaCeleste.Infrastructure.csproj'
-$script:ApiProject   = Join-Path $script:RepoRoot 'backend\LaCeleste.Api\LaCeleste.Api.csproj'
+$script:InfraProject = [System.IO.Path]::Combine($script:RepoRoot, 'backend', 'LaCeleste.Infrastructure', 'LaCeleste.Infrastructure.csproj')
+$script:ApiProject   = [System.IO.Path]::Combine($script:RepoRoot, 'backend', 'LaCeleste.Api', 'LaCeleste.Api.csproj')
 $script:SaPassword   = $null
 
 function Write-Step {
@@ -471,11 +471,11 @@ Write-Detail "Docker OK (server $($dockerVersion.Text.Trim()))"
 
 $containerState = Invoke-Process -FilePath 'docker' -Arguments @('inspect', '--format', '{{.State.Running}}', $script:Container)
 if ($containerState.ExitCode -ne 0) {
-    Stop-Seed "El contenedor '$($script:Container)' no existe." "Levantalo con: docker compose -f infrastructure\docker\docker-compose.yml up -d"
+    Stop-Seed "El contenedor '$($script:Container)' no existe." "Levantalo con: docker compose -f infrastructure/docker/docker-compose.yml up -d"
 }
 
 if ($containerState.Text.Trim() -ne 'true') {
-    Stop-Seed "El contenedor '$($script:Container)' existe pero no esta corriendo." "Levantalo con: docker compose -f infrastructure\docker\docker-compose.yml up -d"
+    Stop-Seed "El contenedor '$($script:Container)' existe pero no esta corriendo." "Levantalo con: docker compose -f infrastructure/docker/docker-compose.yml up -d"
 }
 
 Write-Detail "Contenedor '$($script:Container)' corriendo"
