@@ -47,6 +47,10 @@ builder.Services.AddSingleton(jwtOptions);
 builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 builder.Services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
 
+// Rate limiting - en memoria (para producción usar Redis)
+builder.Services.AddSingleton<IRateLimiter, InMemoryRateLimiter>();
+builder.Services.AddHostedService<RateLimiterCleanupService>();
+
 builder.Services.AddScoped<IUnitOfWork, EfUnitOfWork>();
 builder.Services.AddScoped<IClienteRepository, EfClienteRepository>();
 builder.Services.AddScoped<IMovimientoPuntosRepository, EfMovimientoPuntosRepository>();
